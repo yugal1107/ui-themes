@@ -44,7 +44,7 @@ export function inline(s: string, t: Table, keyBase: string): El[] {
 
 // tone: colour for plain text (paragraphs, list items); quotes pass MD.quote
 export function renderMarkdown(src: string, t: Table, tone?: string): El {
-  const { Box, Text, Code, Markdown } = t
+  const { Box, Text, Markdown } = t
   const lines = src.replace(/\s+$/, '').split('\n')
   const blocks: El[] = []
   let i = 0
@@ -64,7 +64,9 @@ export function renderMarkdown(src: string, t: Table, tone?: string): El {
       i++
       while (i < lines.length && !/^\s*```\s*$/.test(lines[i] ?? '')) body.push(lines[i++] ?? '')
       i++
-      push(<Code source={body.join('\n')} language={fence[1] || undefined} />)
+      // The engine's Markdown draws the fence as a stock reply does. Through Code, a line of
+      // about 2000 characters or more was cut on screen with '… [+N chars]' and wrapped mid-word.
+      push(<Markdown text={'```' + (fence[1] ?? '') + '\n' + body.join('\n') + '\n```'} />)
       continue
     }
 
